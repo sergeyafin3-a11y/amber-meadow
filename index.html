@@ -24,7 +24,20 @@ canvas{display:block;outline:none;position:absolute;inset:0}
 <div id="load"><div><img src="logo.png" alt="Янтарный луг"><div id="bar"><i></i></div><div id="msg">Седлаем лошадей…</div></div></div>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":21685356,"index.wasm":37563660},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Сохранения: вторая, мгновенная копия рядом с файлами игры. Все ошибки тихие: игра продолжит работать на файлах.
+const LS = (() => { try { const k = 'amber-meadow/try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+window.amberStore = {
+  set(k, v) { try { LS && LS.setItem(k, v); } catch (e) { console.warn('Копия сохранения не поместилась'); } },
+  get(k) { return LS ? LS.getItem(k) : null; },
+  del(k) { LS && LS.removeItem(k); },
+  list(p) { return LS ? Object.keys(LS).filter(k => k.startsWith(p)).join('\n') : ''; },
+  bye(cb) { addEventListener('pagehide', () => cb(1)); document.addEventListener('visibilitychange', () => { if (document.hidden) cb(1); }); },
+  pick(cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async () => { const f = i.files[0]; if (f) cb(f.size < 3e6 ? await f.text() : ''); }; i.style.display = 'none'; document.body.appendChild(i);
+    const go = () => { i.click(); setTimeout(() => i.remove(), 6e5); }, ua = navigator.userActivation; // окно файла открывается только сразу после щелчка: если игра задумалась, ждём следующий
+    if (ua && !ua.isActive) addEventListener('pointerup', go, {once: true, capture: true}); else go(); }
+};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":22162948,"index.wasm":37563660},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const PARTS = window.GAME_PARTS || {}; // для хостов с ограничением размера файла: {"index.wasm": 2}
 const msg = document.getElementById('msg'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
 const fetch0 = window.fetch.bind(window);
