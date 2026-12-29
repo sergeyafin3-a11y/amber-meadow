@@ -1,0 +1,1 @@
+cd /tmp; for s in $1; do echo $s; done | xargs -P4 -I{} bash -c 'LOGIC=1 N=400 timeout ${TM:-115} bash /root/work/scripts/play.sh ${G:-/root/game} /tmp/s/{}.gd ${TS:-105} --play > /tmp/n/rg_{}.log 2>&1; echo "== {} $(grep -c "SCRIPT ERROR" /tmp/n/rg_{}.log) $(grep "##" /tmp/n/rg_{}.log | tail -1 | cut -c1-150)"'

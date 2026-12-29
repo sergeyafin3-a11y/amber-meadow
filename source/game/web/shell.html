@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Янтарный луг</title>
+<meta name="claude:search" content="Янтарный луг, уютная 3D-игра про ранчо и лошадей в браузере: создать героя и лошадь, ухаживать, вести огород, помогать соседям, кататься верхом и участвовать в скачках. Похоже по настроению на Stardew Valley, но про лошадей.">
+<link rel="icon" href="index.icon.png">
+<style>
+html,body{margin:0;height:100%;background:#3a2418;overflow:hidden;touch-action:none}
+canvas{display:block;outline:none;position:absolute;inset:0}
+#load{position:absolute;inset:0;background:#3a2418 url(loader.jpg) center/cover;display:grid;place-items:center;transition:opacity .8s;font:20px/1.4 Georgia,serif;color:#fff4d8;text-align:center}
+#load img{width:min(560px,78vw);display:block;margin:0 auto 3vh;filter:drop-shadow(0 6px 14px #0006)}
+#bar{width:min(420px,70vw);height:18px;margin:0 auto;border:3px solid #4a2c1a;border-radius:12px;background:#6b4327;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#e2a53b;transition:width .25s}
+#msg{margin-top:14px;text-shadow:0 2px 4px #000a;min-height:3em}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="load"><div><img src="logo.png" alt="Янтарный луг"><div id="bar"><i></i></div><div id="msg">Седлаем лошадей…</div></div></div>
+<script src="$GODOT_URL"></script>
+<script>
+// Сохранения: вторая, мгновенная копия рядом с файлами игры. Все ошибки тихие: игра продолжит работать на файлах.
+const LS = (() => { try { const k = 'amber-meadow/try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return localStorage; } catch (e) { return null; } })();
+window.amberStore = {
+  set(k, v) { try { LS && LS.setItem(k, v); } catch (e) { console.warn('Копия сохранения не поместилась'); } },
+  get(k) { return LS ? LS.getItem(k) : null; },
+  del(k) { LS && LS.removeItem(k); },
+  list(p) { return LS ? Object.keys(LS).filter(k => k.startsWith(p)).join('\n') : ''; },
+  bye(cb) { addEventListener('pagehide', () => cb(1)); document.addEventListener('visibilitychange', () => { if (document.hidden) cb(1); }); },
+  pick(cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+    i.onchange = async () => { const f = i.files[0]; if (f) cb(f.size < 3e6 ? await f.text() : ''); }; i.style.display = 'none'; document.body.appendChild(i);
+    const go = () => { i.click(); setTimeout(() => i.remove(), 6e5); }, ua = navigator.userActivation; // окно файла открывается только сразу после щелчка: если игра задумалась, ждём следующий
+    if (ua && !ua.isActive) addEventListener('pointerup', go, {once: true, capture: true}); else go(); }
+};
+const CONFIG = $GODOT_CONFIG;
+const PARTS = window.GAME_PARTS || {}; // для хостов с ограничением размера файла: {"index.wasm": 2}
+const msg = document.getElementById('msg'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
+const fetch0 = window.fetch.bind(window);
+window.fetch = async (url, opt) => {
+  const name = String(url.url || url).split('/').pop().split('?')[0], n = PARTS[name];
+  if (!n) return fetch0(url, opt);
+  const names = Array.from({length: n}, (_, i) => name + '.' + i + '.bin');
+  let i = 0, rd = null;
+  const body = new ReadableStream({async pull(c) {
+    for (;;) {
+      if (!rd) { if (i >= n) return c.close(); const r = await fetch0(names[i++]); if (!r.ok) throw new Error('Не загрузилось: ' + names[i - 1]); rd = r.body.getReader(); }
+      const x = await rd.read(); if (x.done) { rd = null; continue; }
+      return c.enqueue(x.value);
+    }
+  }});
+  return new Response(body, {headers: {'content-type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream'}});
+};
+const fail = e => { load.style.opacity = 1; msg.textContent = 'Игра не запустилась. ' + (e && e.message || e || ''); console.error(e); };
+const miss = Engine.getMissingFeatures({threads: false});
+if (miss.length) fail('Браузеру не хватает: ' + miss.join(', '));
+else new Engine(CONFIG).startGame({onProgress(a, b) {
+  const p = b > 0 ? a / b : 0; bar.style.width = Math.round(p * 100) + '%';
+  msg.textContent = p < .999 ? 'Седлаем лошадей… ' + Math.round(p * 100) + '%' : 'Открываем ворота…';
+}}).then(() => { load.style.opacity = 0; setTimeout(() => load.remove(), 900); document.getElementById('canvas').focus(); }, fail);
+</script>
+</body>
+</html>

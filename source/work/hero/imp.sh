@@ -1,0 +1,1 @@
+for f in girl boy; do i=/root/work/chars/art/models/hero_$f.glb.import; [ -f $i ] && sed -i 's/ensure_tangents=true/ensure_tangents=false/;s/generate_lods=true/generate_lods=false/;s/create_shadow_meshes=true/create_shadow_meshes=false/' $i; done
