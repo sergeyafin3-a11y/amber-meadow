@@ -38,7 +38,7 @@ window.amberStore = {
     if (ua && !ua.isActive) addEventListener('pointerup', go, {once: true, capture: true}); else go(); }
 };
 document.addEventListener('fullscreenchange', () => { try { const k = navigator.keyboard; if (k && k.lock) document.fullscreenElement ? k.lock(['Escape']).catch(() => {}) : k.unlock(); } catch (e) {} }); // во весь экран Esc открывает паузу в игре; выйти: подержать Esc
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30958688,"index.wasm":37563660},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":30995100,"index.wasm":37563660},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const PARTS = window.GAME_PARTS || {}; // для хостов с ограничением размера файла: {"index.wasm": 2}
 const msg = document.getElementById('msg'), bar = document.querySelector('#bar i'), load = document.getElementById('load');
 const fetch0 = window.fetch.bind(window);
